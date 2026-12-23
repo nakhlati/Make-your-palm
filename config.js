@@ -1,8 +1,8 @@
 // ===== عدّل من هنا: الكلام والصور والألوان =====
 window.CONFIG = {
   // من Supabase (اتركها فاضية = وضع تجربة)
-  supabaseUrl: "",
-  supabaseKey: "",
+  supabaseUrl: "https://qwipibifgnamlzuxdanz.supabase.co",
+  supabaseKey: "sb_publishable_fcegJtvowxaDlsTqtNTvfw_Rf66RKuO",
 
   siteName: "نخلتي",
   homeText: "ازرع نخلتك، وخل أحبابك يعلقون لك تمرة ورسالة",
