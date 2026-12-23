@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نخلتي</title>
+<meta property="og:title" content="نخلتي">
+<meta property="og:description" content="علّق لي تمرة ورسالة">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@1,700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d211d;--accent:#263a2e;--paper:#f6f5ef;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--ink)}
+body{background:linear-gradient(#e6e7e1,#ecede7 35%,#dcddd6 62%,#cdcec7) center/cover}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;max-width:500px;margin:auto}
+.brand{font:italic 700 32px Amiri,serif;display:flex;gap:10px;align-items:center}
+.brand img{max-height:40px}
+header button{width:36px;height:36px;padding:0;background:none;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+footer{position:fixed;left:0;right:0;bottom:0;max-width:500px;margin:auto;padding:0 24px calc(22px + env(safe-area-inset-bottom,0px));pointer-events:none}
+h1{margin:0;font:italic 700 38px/1.4 Amiri,serif;overflow-wrap:anywhere}
+#made{margin:0;color:#50564f;font-size:14px}
+hr{border:0;border-top:1px solid #aeb0a9;margin:14px 0}
+#count{margin:0;font-weight:700;font-size:15px}
+#sub{margin:4px 0 16px;color:#50564f;font-size:14px;line-height:1.7}
+#bar{display:flex;gap:18px;align-items:center;pointer-events:auto}
+#bar button:first-child{flex:1}
+#bar button.alt{background:none;box-shadow:none;border-radius:0;padding:4px 0;border-bottom:1.5px solid var(--ink)}
+button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;border:0;border-radius:999px;padding:15px;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 6px 18px #5a2a0a40}
+button.alt{background:var(--paper);color:var(--ink)}
+button:disabled{opacity:.6}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:460px;margin:auto;max-height:80%;overflow:auto;background:var(--paper);border-radius:28px 28px 0 0;z-index:2;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px #3b2a1e30;display:flex;flex-direction:column;gap:10px}
+#sheet h2{margin:0;font-size:18px;text-align:center}
+#sheet p{margin:0;line-height:1.8;text-align:center;overflow-wrap:anywhere}
+input,textarea{font:400 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;width:100%;padding:13px 16px;border:1px solid #e3d2b2;border-radius:16px;background:#fff;color:var(--ink)}
+#types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#types label{position:relative;text-align:center;border:2px solid #eee0c4;border-radius:18px;padding:6px;cursor:pointer;font-size:14px}
+#types label:has(:checked){border-color:var(--accent);background:#f9ead0}
+#types label:has(:focus-visible){outline:3px solid #2f6b45}
+#types input{position:absolute;opacity:0;width:1px}
+#types img{width:64px;height:64px;display:block;margin:auto;object-fit:contain}
+.link{direction:ltr;font-size:12px;background:#f3e6cc;border-radius:12px;padding:10px;overflow-wrap:anywhere;user-select:all}
+#sheet.studio{max-height:56%;padding:0 18px;gap:0}
+.head{position:sticky;top:0;background:var(--paper);z-index:1;padding:16px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.head h2{font:700 28px Amiri,serif!important}
+.head button{background:none;color:var(--ink);box-shadow:none;padding:4px 8px;font-size:28px;line-height:1}
+.foot{position:sticky;bottom:0;background:var(--paper);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid #d5d6ce;display:grid;margin-top:16px}
+.studio h3{font-size:14px;margin:18px 0 8px}
+.studio h3 span{font-weight:400;margin-inline-start:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+.tiles button{background:#e3e4dd;color:var(--ink);border-radius:14px;box-shadow:none;padding:12px 4px;font-size:13px}
+.tiles i{display:block;font-style:normal;font-size:24px;height:32px}
+.tiles button[aria-pressed=true]{background:#1d211d;color:#fff}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{width:40px;height:40px;padding:0;border:1px solid #0002;box-shadow:none}
+.swatches button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<header><div class="brand"><img id="logo" alt="" hidden><span id="brand"></span></div><button type="button" id="help" aria-label="كيف تشتغل">؟</button></header>
+<footer><h1 id="title"></h1><p id="made"></p><hr><p id="count"></p><p id="sub"></p><div id="bar"></div></footer>
+<div id="sheet" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="config.js"></script>
+<script>
+const C = window.CONFIG, $ = id => document.getElementById(id);
+const demo = !C.supabaseUrl;
+
+/* ---------- البيانات ---------- */
+const mem = { demo: { name:'سارة', open_at:'2027-01-01T00:00:00+03:00', key:'x', gifts:Array.from({length:24}, (_, i) => ['سكري','خلاص','برحي','عجوة','مجدول','صقعي'][(i * 5 + (i / 6 | 0)) % 6]).map(type => ({type, sender:'صديقة', message:'كل عام وأنتِ بخير'})) } };
+try { Object.assign(mem, JSON.parse(localStorage.getItem('nakhla3d') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('nakhla3d', JSON.stringify(mem)); } catch (e) {} };
+
+async function rpc(fn, args) {
+  if (demo) {
+    if (fn === 'create_palm') { const id = 'p' + Date.now().toString(36); mem[id] = {created_at:new Date().toISOString(), name:args.p_name, look:args.p_look, open_at:args.p_open, key:'x', gifts:[]}; save(); return {id, key:'x'}; }
+    const p = mem[args.p_id];
+    if (!p) return null;
+    if (fn === 'update_look') { p.look = args.p_look; save(); return; }
+    if (fn === 'add_gift') { p.gifts.push({type:args.p_type, sender:args.p_sender, message:args.p_message}); save(); return; }
+    const owner = args.p_key === p.key;
+    return {name:p.name, look:p.look, open_at:p.open_at, created_at:p.created_at, owner, gifts:p.gifts.map(g => owner && Date.now() >= Date.parse(p.open_at) ? g : {type:g.type})};
+  }
+  const r = await fetch(C.supabaseUrl + '/rest/v1/rpc/' + fn, { method:'POST', headers:{apikey:C.supabaseKey, ...(C.supabaseKey.startsWith('eyJ') && {Authorization:'Bearer ' + C.supabaseKey}), 'Content-Type':'application/json'}, body:JSON.stringify(args) });
+  if (!r.ok) throw new Error(await r.text());
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+/* ---------- المشهد ثلاثي الأبعاد ---------- */
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+
+function lights(s) {
+  s.add(new THREE.HemisphereLight(0xffffff, 0xbdb6a6, .6));
+  const sun = new THREE.DirectionalLight(0xfff1dc, .52);
+  sun.position.set(-4, 9, 6);
+  s.add(sun);
+  return sun;
+}
+const sun = lights(scene);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-5, right:5, top:7, bottom:-4});
+sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 4;
+
+const col = c => new THREE.Color(c).convertSRGBToLinear();
+const own = (c, rough) => new THREE.MeshStandardMaterial({color:col(c), roughness:rough, side:THREE.DoubleSide});
+const cache = {};
+const mat = (c, rough = .55) => cache[c + rough] || (cache[c + rough] = new THREE.MeshStandardMaterial({color:col(c), roughness:rough}));
+const leafA = own('#9fb996', .42), leafB = own('#86a583', .42), leafC = own('#b4c9a4', .42);
+const trunkA = own('#eadcc0', .4), trunkB = own('#f1e7d2', .4);
+function mesh(geo, m, parent, y = 0) { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = o.receiveShadow = true; parent.add(o); return o; }
+// قرص بحواف ناعمة
+function disc(r, h, m, parent, y) {
+  const e = Math.min(h / 2, .09), pts = [new THREE.Vector2(0, 0)];
+  for (let i = 0; i <= 6; i++) { const a = -Math.PI / 2 + i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(r - e + Math.cos(a) * e, e + Math.sin(a) * e)); }
+  for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(r - e + Math.cos(a) * e, h - e + Math.sin(a) * e)); }
+  pts.push(new THREE.Vector2(0, h));
+  return mesh(new THREE.LatheGeometry(pts, 64), m, parent, y);
+}
+
+const world = new THREE.Group();
+scene.add(world);
+
+// القاعدة
+const baseA = own('#d9d8ce', .55), baseB = own('#efeee6', .8), decor = new THREE.Group();
+disc(3.45, .14, baseA, world, -.36);
+disc(3.4, .22, baseB, world, -.24);
+world.add(decor);
+// ظل ناعم تحت القاعدة
+{ const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), g = x.createRadialGradient(64,64,30,64,64,64);
+  g.addColorStop(0, 'rgba(60,60,45,.34)'); g.addColorStop(1, 'rgba(60,60,45,0)');
+  x.fillStyle = g; x.fillRect(0,0,128,128);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 8.6), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = -.42; world.add(sh); }
+
+// الجذع: طبقات خزف فوق بعض
+const trunkAt = t => V(Math.sin(t * Math.PI) * .16, t * 2.75, 0);
+for (let i = 0; i < 13; i++) {
+  const t = i / 13, r = .36 - t * .13;
+  const ring = disc(r, .08, trunkA, world, 0);
+  ring.position.copy(trunkAt(t)).y += .15;
+  mesh(new THREE.CylinderGeometry(r, r * .7, .16, 40), trunkB, world).position.copy(trunkAt(t)).y += .08;
+}
+
+// السعف
+const crown = new THREE.Group();
+crown.scale.setScalar(1.12);
+crown.position.copy(trunkAt(1)); world.add(crown);
+function frond(angle, rise, len, width, m) {
+  const N = 48, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, x = t * len, y = Math.sin(t * Math.PI * .85) * rise - t * t * .55;
+    const w = Math.sin(Math.PI * Math.min(.98, t * .9 + .05)) * width * (i % 4 < 2 ? 1 : .68) * (i === N ? 0 : 1);
+    pos.push(x, y - w * .42, -w,  x, y + .05, 0,  x, y - w * .42, w);
+    if (i < N) { const a = i * 3, b = a + 3; idx.push(a,a+1,b, a+1,b+1,b, a+1,a+2,b+1, a+2,b+2,b+1); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  const f = new THREE.Group(); f.rotation.y = angle; crown.add(f);
+  mesh(g, m, f);
+  const mid = []; for (let i = 0; i <= 12; i++) { const t = i / 12 * .92; mid.push(V(t * len, Math.sin(t * Math.PI * .85) * rise - t * t * .55 + .06, 0)); }
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mid), 24, .022, 6), mat('#d9dcb8'), f);
+}
+for (let i = 0; i < 8; i++) frond(i / 8 * Math.PI * 2 + .2, .75, 2.05, .36, i % 2 ? leafA : leafB);
+for (let i = 0; i < 6; i++) frond(i / 6 * Math.PI * 2 + .55, 1.15, 1.35, .28, i % 2 ? leafC : leafA);
+mesh(new THREE.SphereGeometry(.27, 24, 16), trunkA, crown, .04);
+
+/* ---------- شكل النخلة ---------- */
+const OPTIONS = {
+  leaf: {title:'لون السعف', colors:{'مريمي':'#9fb996','زيتي':'#2f5a40','أخضر':'#3f8a4e','كحلي':'#2d3a5c','عنابي':'#7a3128','بيج':'#ded5bd','بنفسجي':'#5c3d68','وردي':'#c99297','تيفاني':'#4f8a8d','ليلكي':'#a49ac4','ذهبي':'#bd9f66','سماوي':'#a6c3d4','أسود':'#2b2a27','أبيض':'#eef0ee'}},
+  trunk: {title:'لون الجذع', colors:{'كريمي':'#eadcc0','خشبي':'#8a5c36','أبيض':'#f2f1ec','ذهبي':'#c4a362','وردي':'#d9b0ac','أسود':'#34302b'}},
+  topper: {title:'القمة', items:{'هلال':'☾','نجمة':'☆','ماسة':'◇','قلب':'♡','وردة':'✿','بدون':'○'}},
+  ornament: {title:'الزينة', items:{'بدون':'○','كور':'🔴','فوانيس':'🏮','لؤلؤ':'⚪'}},
+  lights: {title:'الأنوار', items:{'بدون':'○','دافية':'💡','ملونة':'🌈'}},
+  floor: {title:'الأرضية', items:{'جبس':'⚪','خشب':'🪵','عشب':'🌿','رمل':'🏜️','سدو':'🔺'}}
+};
+const DEFAULT_LOOK = {leaf:'مريمي', trunk:'كريمي', topper:'هلال', ornament:'بدون', lights:'دافية', floor:'جبس'};
+function cleanLook(l) {
+  const out = {};
+  for (const k in OPTIONS) { const o = OPTIONS[k].colors || OPTIONS[k].items; out[k] = l && Object.prototype.hasOwnProperty.call(o, l[k]) ? l[k] : DEFAULT_LOOK[k]; }
+  return out;
+}
+
+const topper = new THREE.Group(); topper.position.y = 1.45; crown.add(topper);
+const gold = new THREE.MeshStandardMaterial({color:col('#d3ac52'), roughness:.3, metalness:.45});
+const extrude = sh => { const g = new THREE.ExtrudeGeometry(sh, {depth:.08, bevelThickness:.035, bevelSize:.025, bevelSegments:4, curveSegments:32}); g.center(); return g; };
+function makeTopper(kind) {
+  topper.clear();
+  const sh = new THREE.Shape();
+  if (kind === 'هلال') { sh.absarc(0, 0, .3, .5, Math.PI * 2 - .5, false); sh.quadraticCurveTo(-.18, 0, Math.cos(.5) * .3, Math.sin(.5) * .3); }
+  else if (kind === 'نجمة') for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .15 : .36; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+  else if (kind === 'قلب') { sh.moveTo(0, -.3); sh.bezierCurveTo(-.5, .02, -.3, .4, 0, .15); sh.bezierCurveTo(.3, .4, .5, .02, 0, -.3); }
+  else if (kind === 'ماسة') { const o = mesh(new THREE.OctahedronGeometry(.3), gold, topper); o.scale.set(.75, 1.2, .75); return; }
+  else if (kind === 'وردة') { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + Math.PI / 2, o = mesh(new THREE.SphereGeometry(.15, 20, 14), mat('#e3a9ae', .35), topper); o.position.set(Math.cos(a) * .2, Math.sin(a) * .2, 0); o.scale.z = .5; } mesh(new THREE.SphereGeometry(.11, 20, 14), gold, topper); return; }
+  else return;
+  const o = mesh(extrude(sh), gold, topper); if (kind === 'هلال') o.rotation.z = .7;
+}
+
+// أطراف السعف الثمانية
+const tipAt = (i, t) => { const a = i / 8 * Math.PI * 2 + .2, x = t * 2.05; return V(x * Math.cos(a), Math.sin(t * Math.PI * .85) * .75 - t * t * .55, -x * Math.sin(a)); };
+const orn = new THREE.Group(); crown.add(orn);
+function makeOrnaments(kind) {
+  orn.clear();
+  if (kind === 'بدون') return;
+  const colors = ['#a8362c','#d5ac4e','#31497c','#f1ead8'];
+  for (let i = 0; i < 16; i++) {
+    const t = i < 8 ? .78 : .5, at = tipAt(i % 8, t), drop = .28 + (i % 3) * .08;
+    at.y -= .15;
+    mesh(new THREE.CylinderGeometry(.006, .006, drop, 4), gold, orn).position.set(at.x, at.y - drop / 2, at.z);
+    const g = new THREE.Group(); g.position.set(at.x, at.y - drop - .1, at.z); orn.add(g);
+    if (kind === 'فوانيس') {
+      const glow = new THREE.MeshStandardMaterial({color:col('#ffcf70'), emissive:col('#c97a18'), roughness:.3});
+      mesh(new THREE.CylinderGeometry(.09, .075, .17, 6), glow, g);
+      mesh(new THREE.ConeGeometry(.12, .1, 6), gold, g, .13);
+      mesh(new THREE.CylinderGeometry(.08, .05, .045, 6), gold, g, -.11);
+    } else mesh(new THREE.SphereGeometry(kind === 'لؤلؤ' ? .085 : .12, 24, 18), kind === 'لؤلؤ' ? mat('#fdf8ee', .15) : mat(colors[i % 4], .2), g);
+  }
+}
+const bulbs = new THREE.Group(); crown.add(bulbs);
+function makeLights(kind) {
+  bulbs.clear();
+  if (kind === 'بدون') return;
+  const colors = kind === 'ملونة' ? ['#ff6a55','#ffc44d','#6a9bff','#6fd08c'] : ['#ffd98a'];
+  const mats = colors.map(c => new THREE.MeshBasicMaterial({color:new THREE.Color(c)}));
+  const geo = new THREE.SphereGeometry(.05, 10, 8), pts = [];
+  for (let i = 0; i <= 16; i++) { const at = tipAt(i % 8, .86); at.y -= .16; pts.push(at); if (i < 16) { const mid = at.clone().add(tipAt((i + 1) % 8, .86)).multiplyScalar(.5); mid.y -= .38; pts.push(mid); } }
+  const curve = new THREE.CatmullRomCurve3(pts.slice(0, 17), true);
+  for (let i = 0; i < 64; i++) { const o = new THREE.Mesh(geo, mats[i % mats.length]); o.position.copy(curve.getPoint(i / 64)); bulbs.add(o); }
+  bulbs.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(96)), new THREE.LineBasicMaterial({color:0x55584c})));
+}
+function makeFloor(kind) {
+  const [a, b] = {'جبس':['#d9d8ce','#efeee6'], 'خشب':['#7a5030','#b9895a'], 'عشب':['#5c4030','#86a862'], 'رمل':['#c99f68','#e6c595'], 'سدو':['#2b2522','#a8352c']}[kind];
+  baseA.color.copy(col(a)); baseB.color.copy(col(b));
+  decor.clear();
+  const flat = (geo, c, y) => { geo.rotateX(-Math.PI / 2); const o = mesh(geo, mat(c, .8), decor, y); o.castShadow = false; return o; };
+  if (kind === 'سدو') [[3.05,3.2,'#f2ead8'],[2.8,2.95,'#2b2522'],[1.9,2,'#f2ead8'],[.7,.9,'#f2ead8']].forEach(([i, o, c]) => flat(new THREE.RingGeometry(i, o, 64), c, -.016));
+  else if (kind === 'خشب') for (let z = -3; z <= 3; z += .5) flat(new THREE.PlaneGeometry(2 * Math.sqrt(3.3 * 3.3 - z * z), .02), '#8d6038', -.016).position.z = z;
+  else {
+    const geo = new THREE.CircleGeometry(kind === 'عشب' ? .035 : .022, kind === 'عشب' ? 3 : 6); geo.rotateX(-Math.PI / 2);
+    const colors = {'جبس':['#c9c5b5','#d8c7b0','#bcc7b8'], 'عشب':['#6f9450','#9bbb72','#557a3c'], 'رمل':['#b98d55','#f2d9ae','#d0a870']}[kind];
+    for (let i = 0; i < 330; i++) { const r = Math.sqrt(Math.random()) * 3.25, an = Math.random() * 7, o = mesh(geo, mat(colors[i % 3]), decor, -.016); o.position.x = Math.cos(an) * r; o.position.z = Math.sin(an) * r; o.castShadow = false; }
+  }
+}
+let look = {};
+function applyLook(next) {
+  next = cleanLook(next);
+  const c = OPTIONS.leaf.colors[next.leaf];
+  leafA.color.copy(col(c)); leafB.color.copy(col(c)).multiplyScalar(.75); leafC.color.copy(col(c)).lerp(col('#ffffff'), .18);
+  trunkA.color.copy(col(OPTIONS.trunk.colors[next.trunk])); trunkB.color.copy(trunkA.color).lerp(col('#ffffff'), .15);
+  if (next.topper !== look.topper) makeTopper(next.topper);
+  if (next.ornament !== look.ornament) makeOrnaments(next.ornament);
+  if (next.lights !== look.lights) makeLights(next.lights);
+  if (next.floor !== look.floor) makeFloor(next.floor);
+  look = next;
+}
+applyLook(DEFAULT_LOOK);
+
+// التمرة
+const dateGeo = new THREE.SphereGeometry(.15, 32, 24);
+{ const p = dateGeo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), w = 1 + .025 * Math.sin(Math.atan2(z, x) * 9 + y * 30);
+    p.setXYZ(i, x * w, y * 1.55, z * w);
+  }
+  dateGeo.computeVertexNormals(); }
+function makeDate(type) {
+  const d = C.dates.find(d => d.name === type) || C.dates[0];
+  const g = new THREE.Group();
+  mesh(dateGeo, mat(d.color, .28), g);
+  mesh(new THREE.CylinderGeometry(.045, .07, .06, 12), mat('#e8d39a'), g, .235);
+  return g;
+}
+
+// عذوق صغيرة تحت السعف
+for (let b = 0; b < 4; b++) for (let i = 0; i < 9; i++) {
+  const a = b * Math.PI / 2 + .8, o = mesh(dateGeo, mat('#d9a441', .3), crown);
+  o.scale.setScalar(.45);
+  o.position.set(Math.cos(a) * (.38 + i % 3 * .08), -.22 - Math.floor(i / 3) * .12, -Math.sin(a) * (.38 + i % 3 * .08) + (i % 2) * .05);
+}
+
+// تمرات الناس: كل وحدة بصحنها حول النخلة
+const hung = new THREE.Group(); world.add(hung);
+const plates = ['#d9a0a6','#8fae97','#a99bc4','#b9544b','#a9c5d6','#d2ae58','#f4ead8','#6b5470'];
+function hang(gifts) {
+  while (hung.children.length) hung.remove(hung.children[0]);
+  gifts.slice(-48).forEach((gift, i) => {
+    const outer = i % 3 !== 2, k = outer ? i - Math.floor(i / 3) : Math.floor(i / 3);
+    const a = k * 2.39996 + (outer ? 0 : 1), r = outer ? 2.55 + (k % 3) * .28 : 1.45 + (k % 2) * .3;
+    const g = new THREE.Group(), color = plates[i % plates.length];
+    disc(.27, .11, mat(color), g, 0);
+    disc(.2, .03, mat('#fbf7ec'), g, .1);
+    const d = makeDate(gift.type); d.position.y = .34; d.rotation.set(.15, i, .45); d.scale.setScalar(1.18); g.add(d);
+    g.position.set(Math.cos(a) * r, -.02, Math.sin(a) * r);
+    g.userData = {size:1.45, gift, born:performance.now() + i * 45};
+    g.scale.setScalar(.001);
+    hung.add(g);
+  });
+}
+
+// صور أنواع التمر من نفس المجسم
+function thumbs() {
+  const r = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+  r.setSize(160, 160); r.outputEncoding = THREE.sRGBEncoding;
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 10); cam.position.z = 1.05;
+  const out = {};
+  C.dates.forEach(d => {
+    const s = new THREE.Scene(); lights(s);
+    const o = makeDate(d.name); o.rotation.z = -.5; s.add(o);
+    r.render(s, cam); out[d.name] = r.domElement.toDataURL();
+  });
+  r.dispose(); r.forceContextLoss();
+  return out;
+}
+const pics = thumbs();
+
+// التحكم: سحب للدوران وضغط على التمرة
+let spin = .3, vel = 0, down = null, moved = 0;
+const cv = renderer.domElement, ray = new THREE.Raycaster();
+cv.onpointerdown = e => { down = e.clientX; moved = 0; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => { if (down === null) return; const dx = e.clientX - down; down = e.clientX; moved += Math.abs(dx); vel = dx * .006; spin += vel; };
+cv.onpointerup = e => {
+  down = null;
+  if (moved > 6) return;
+  ray.setFromCamera({x:e.clientX / innerWidth * 2 - 1, y:-e.clientY / innerHeight * 2 + 1}, camera);
+  let o = (ray.intersectObjects(hung.children, true)[0] || {}).object;
+  while (o && !o.userData.gift) o = o.parent;
+  if (o) showGift(o.userData.gift);
+};
+cv.onpointercancel = () => down = null;
+// المجسم يتوسط المساحة اللي فوق الكلام
+function resize() {
+  const w = innerWidth, h = innerHeight, sh = $('sheet'), studio = !sh.hidden && sh.classList.contains('studio');
+  const footer = studio ? sh.offsetHeight : document.querySelector('footer').offsetHeight;
+  const top = 70, free = Math.max(160, h - footer - top);
+  const px = Math.min(w * .96 / 7, free / 6.3);
+  const dist = h / (2 * Math.tan(15 * Math.PI / 180) * px);
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.position.set(0, 1.4 + dist * .36, dist * .933); camera.lookAt(0, 1.4, 0);
+  camera.setViewOffset(w, h, 0, h / 2 - (top + free / 2), w, h);
+}
+addEventListener('resize', resize);
+const watch = new ResizeObserver(resize); watch.observe(document.querySelector('footer')); watch.observe($('sheet'));
+resize();
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop(now => {
+  if (down === null) { spin += vel + (calm ? 0 : .0012); vel *= .93; }
+  world.rotation.y = spin;
+  if (!calm) crown.rotation.z = Math.sin(now / 1600) * .012;
+  hung.children.forEach(o => { const k = Math.min(1, Math.max(.001, (now - o.userData.born) / 500)); o.scale.setScalar(o.userData.size * (k + Math.sin(k * Math.PI) * .2)); });
+  renderer.render(scene, camera);
+});
+
+/* ---------- الواجهة ---------- */
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const btn = (text, onclick, className = '') => el('button', {type:'button', textContent:text, onclick, className});
+const close = () => { $('sheet').hidden = true; $('sheet').className = ''; };
+function sheet(...kids) { $('sheet').className = ''; $('sheet').replaceChildren(...kids, btn('إغلاق', close, 'alt')); $('sheet').hidden = false; }
+let cur = null, curId = null, curKey = null;
+const q = new URLSearchParams(location.search);
+
+const fmt = d => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', {day:'numeric', month:'long', year:'numeric'}).format(d);
+function texts(title, made, count, sub) { $('title').textContent = title; $('made').textContent = made; $('count').textContent = count; $('sub').textContent = sub; }
+function home() {
+  curId = null; close(); applyLook(DEFAULT_LOOK); hang(mem.demo.gifts);
+  texts(C.siteName, '', C.homeText, 'اسحب عشان تلف النخلة');
+  const kids = [btn(C.createButton, createForm)];
+  if (demo) kids.push(btn('جرّب نخلة سارة', () => open('demo'), 'alt'));
+  $('bar').replaceChildren(...kids);
+}
+
+function studio(title, extra, action, onDone, onClose) {
+  const x = btn('×', onClose); x.setAttribute('aria-label', 'إغلاق');
+  const sections = Object.entries(OPTIONS).map(([key, o]) => {
+    const chosen = el('span', {textContent:look[key]});
+    const box = el('div', {className:o.colors ? 'swatches' : 'tiles'});
+    Object.entries(o.colors || o.items).forEach(([name, v]) => {
+      const b = btn(o.colors ? '' : name, () => {
+        applyLook({...look, [key]:name}); chosen.textContent = name;
+        [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b));
+      });
+      if (o.colors) { b.style.background = v; b.title = name; b.setAttribute('aria-label', o.title + ' ' + name); }
+      else b.prepend(el('i', {textContent:v}));
+      b.setAttribute('aria-pressed', look[key] === name);
+      box.append(b);
+    });
+    return el('section', {}, el('h3', {textContent:o.title}, chosen), box);
+  });
+  const go = el('button', {textContent:action});
+  const f = el('form', {}, ...extra, ...sections, el('div', {className:'foot'}, go));
+  f.onsubmit = async e => {
+    e.preventDefault(); go.disabled = true;
+    try { await onDone(); } catch (err) { go.disabled = false; go.textContent = 'ما ضبطت، جرب مرة ثانية'; }
+  };
+  $('sheet').className = 'studio';
+  $('sheet').replaceChildren(el('div', {className:'head'}, el('h2', {textContent:title}), x), f);
+  $('sheet').hidden = false; $('sheet').scrollTop = 0;
+}
+
+function createForm() {
+  const name = el('input', {placeholder:'اسمك', maxLength:30, required:true});
+  const date = el('input', {type:'date', required:true, value:'2027-01-01'});
+  hang(mem.demo.gifts.slice(0, 6));
+  studio('صمم نخلتك', [el('h3', {textContent:'اسمك'}), name, el('h3', {textContent:'متى تنفتح الرسائل؟'}), date], C.createButton, async () => {
+    const r = await rpc('create_palm', {p_name:name.value.trim(), p_open:date.value + 'T00:00:00+03:00', p_look:look});
+    await open(r.id, r.key); shareSheet(true);
+  }, home);
+}
+
+function editLook() {
+  const before = look;
+  studio('غيّر نخلتك', [], 'احفظ الشكل', async () => {
+    await rpc('update_look', {p_id:curId, p_key:curKey, p_look:look}); cur.look = look; close();
+  }, () => { applyLook(before); close(); });
+}
+
+async function open(id, key) {
+  let p;
+  try { p = await rpc('get_palm', {p_id:id, p_key:key || null}); }
+  catch (e) { sheet(el('p', {textContent:'ما قدرنا نفتح النخلة، حدّث الصفحة'})); return; }
+  if (!p) { home(); sheet(el('p', {textContent:'ما لقينا هالنخلة'})); return; }
+  cur = p; curId = id; curKey = key; close(); applyLook(p.look); hang(p.gifts);
+  const days = Math.ceil((Date.parse(p.open_at) - Date.now()) / 864e5);
+  texts('نخلة ' + p.name, p.created_at ? 'انزرعت ' + fmt(new Date(p.created_at)) : '',
+    p.gifts.length + ' تمرة حول النخلة' + (p.gifts.length > 48 ? ' (يبان منها 48)' : ''),
+    days > 0 ? 'باقي ' + days + ' يوم على فتح الرسائل (' + fmt(new Date(p.open_at)) + ')' : 'انفتحت الرسائل');
+  const kids = [];
+  if (p.owner) kids.push(btn('أرسل نخلتي لربعي', () => shareSheet(false)), btn('غيّر الشكل', editLook, 'alt'));
+  else if (days > 0) kids.push(btn(C.addButton, giftForm));
+  if (!p.owner) kids.push(btn('سوّ نخلتك', () => { home(); createForm(); }, 'alt'));
+  $('bar').replaceChildren(...kids);
+}
+
+function shareSheet(fresh) {
+  const base = location.origin + location.pathname;
+  const row = (label, url) => {
+    const b = btn('انسخ ' + label, () => navigator.clipboard.writeText(url).then(() => b.textContent = 'انتسخ', () => b.textContent = 'حدد الرابط وانسخه'));
+    return [el('div', {className:'link', textContent:url}), b];
+  };
+  if (demo) return sheet(el('h2', {textContent:fresh ? 'انزرعت نخلتك' : 'المشاركة'}), el('p', {textContent:'هذي نسخة تجربة. بعد ما تنشر الموقع يطلع لك هنا رابطين: واحد لربعك، وواحد سري لك تقرأ فيه الرسائل.'}));
+  sheet(el('h2', {textContent:'رابط ربعك'}), ...row('رابط الربع', base + '?p=' + curId),
+    el('h2', {textContent:'رابطك السري'}), el('p', {textContent:'احفظه عندك ولا ترسله لأحد، منه تقرأ رسائلك'}), ...row('رابطي السري', base + '?p=' + curId + '#' + curKey));
+}
+
+function giftForm() {
+  const types = el('div', {id:'types'});
+  C.dates.forEach((d, i) => types.append(el('label', {}, el('input', {type:'radio', name:'type', value:d.name, checked:i === 0}), el('img', {src:d.image || pics[d.name], alt:''}), d.name)));
+  const who = el('input', {placeholder:'اسمك', maxLength:30, required:true});
+  const msg = el('textarea', {placeholder:'رسالتك', maxLength:300, rows:3, required:true});
+  const go = el('button', {textContent:C.addButton});
+  const f = el('form', {style:'display:contents'}, el('h2', {textContent:'وش تمرتك؟'}), types, who, msg, go);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (!who.value.trim() || !msg.value.trim()) return;
+    go.disabled = true;
+    try {
+      await rpc('add_gift', {p_id:curId, p_type:types.querySelector(':checked').value, p_sender:who.value.trim(), p_message:msg.value.trim()});
+      await open(curId, curKey);
+      sheet(el('p', {textContent:C.thanks}));
+    } catch (err) { go.disabled = false; go.textContent = 'ما ضبطت، جرب مرة ثانية'; }
+  };
+  sheet(f);
+}
+
+function showGift(g) {
+  if (!curId) return;
+  sheet(el('h2', {textContent:'تمرة ' + g.type + (g.sender ? ' من ' + g.sender : '')}), el('p', {textContent:g.message || 'الرسالة مخبّاة، يقرأها صاحب النخلة بعد الموعد'}));
+}
+
+document.title = C.siteName;
+$('brand').textContent = C.siteName;
+$('brand').parentNode.onclick = home;
+$('help').onclick = () => sheet(el('h2', {textContent:'كيف تشتغل؟'}), el('p', {textContent:'ازرع نخلتك وأرسل رابطها لربعك. كل واحد يختار نوع تمرته ويكتب لك رسالة، وتقرأها من رابطك السري يوم تنفتح.'}));
+if (C.logoImage) { $('logo').src = C.logoImage; $('logo').hidden = false; }
+if (C.backgroundImage) document.body.style.backgroundImage = 'url("' + C.backgroundImage + '")';
+if (q.get('p')) { home(); open(q.get('p'), location.hash.slice(1)); } else home();
+</script>
+</body>
+</html>
