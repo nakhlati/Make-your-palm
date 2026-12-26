@@ -90,6 +90,7 @@ async function rpc(fn, args) {
     const p = mem[args.p_id];
     if (!p) return null;
     if (fn === 'update_look') { p.look = args.p_look; save(); return; }
+    if (fn === 'rename_palm') { p.name = args.p_name; save(); return; }
     if (fn === 'add_gift') { p.gifts.push({type:args.p_type, sender:args.p_sender, message:args.p_message}); save(); return; }
     const owner = args.p_key === p.key;
     return {name:p.name, look:p.look, open_at:p.open_at, created_at:p.created_at, owner, gifts:p.gifts.map(g => owner && Date.now() >= Date.parse(p.open_at) ? g : {type:g.type})};
@@ -432,8 +433,13 @@ function createForm() {
 
 function editLook() {
   const before = look;
-  studio('غيّر نخلتك', [], 'احفظ الشكل', async () => {
-    await rpc('update_look', {p_id:curId, p_key:curKey, p_look:look}); cur.look = look; close();
+  const name = el('input', {maxLength:30, required:true, value:cur.name});
+  studio('عدّل نخلتك', [el('h3', {textContent:'اسم النخلة'}), name], 'احفظ', async () => {
+    const next = name.value.trim();
+    if (!next) throw new Error('empty');
+    if (next !== cur.name) await rpc('rename_palm', {p_id:curId, p_key:curKey, p_name:next});
+    await rpc('update_look', {p_id:curId, p_key:curKey, p_look:look});
+    cur.name = next; cur.look = look; $('title').textContent = 'نخلة ' + next; close();
   }, () => { applyLook(before); close(); });
 }
 
@@ -448,7 +454,7 @@ async function open(id, key) {
     p.gifts.length + ' تمرة حول النخلة' + (p.gifts.length > 48 ? ' (يبان منها 48)' : ''),
     days > 0 ? 'باقي ' + days + ' يوم على فتح الرسائل (' + fmt(new Date(p.open_at)) + ')' : 'انفتحت الرسائل');
   const kids = [];
-  if (p.owner) kids.push(btn('أرسل نخلتي لربعي', () => shareSheet(false)), btn('غيّر الشكل', editLook, 'alt'));
+  if (p.owner) kids.push(btn('أرسل نخلتي لربعي', () => shareSheet(false)), btn('عدّل نخلتي', editLook, 'alt'));
   else if (days > 0) kids.push(btn(C.addButton, giftForm));
   if (!p.owner) kids.push(btn('سوّ نخلتك', () => { home(); createForm(); }, 'alt'));
   $('bar').replaceChildren(...kids);
