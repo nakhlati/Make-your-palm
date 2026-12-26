@@ -55,6 +55,18 @@ input,textarea{font:400 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;width:100%
 .swatches{display:flex;flex-wrap:wrap;gap:10px}
 .swatches button{width:40px;height:40px;padding:0;border:1px solid #0002;box-shadow:none}
 .swatches button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:3px}
+body.night{--ink:#f2ecdc;--accent:#d3ac52;--paper:#1c2438;color-scheme:dark;background-color:#141c30;
+  background-image:radial-gradient(1.5px 1.5px at 12% 14%,#fff,#0000),radial-gradient(1px 1px at 28% 26%,#fff,#0000),radial-gradient(1.5px 1.5px at 67% 11%,#fff,#0000),radial-gradient(1px 1px at 84% 22%,#fff,#0000),radial-gradient(1px 1px at 48% 8%,#fff,#0000),radial-gradient(1.5px 1.5px at 91% 40%,#fff,#0000),radial-gradient(1px 1px at 7% 37%,#fff,#0000),radial-gradient(1px 1px at 73% 33%,#fff,#0000),linear-gradient(#0b1022,#1b2542 45%,#10162a)}
+.night button{color:#1c1a12}
+.night header button,.night button.alt,.night .head button{color:var(--ink)}
+.night #made,.night #sub{color:#b9bfd1}
+.night hr,.night .foot{border-color:#3a4664}
+.night input,.night textarea{background:#111829;border-color:#3a4664}
+.night #types label{border-color:#3a4664}
+.night #types label:has(:checked){background:#2d3854;border-color:var(--accent)}
+.night .link{background:#111829}
+.night .tiles button{background:#2a344f;color:var(--ink)}
+.night .tiles button[aria-pressed=true]{background:#d3ac52;color:#1c1a12}
 </style>
 </head>
 <body>
@@ -478,6 +490,17 @@ function showGift(g) {
   sheet(el('h2', {textContent:'تمرة ' + g.type + (g.sender ? ' من ' + g.sender : '')}), el('p', {textContent:g.message || 'الرسالة مخبّاة، يقرأها صاحب النخلة بعد الموعد'}));
 }
 
+// ليلي من 6 المغرب إلى 6 الصبح حسب ساعة الزائر
+function dayNight() {
+  const h = new Date().getHours(), night = h >= 18 || h < 6;
+  document.body.classList.toggle('night', night);
+  scene.children.forEach(o => {
+    if (o.isHemisphereLight) o.intensity = night ? .45 : .6;
+    if (o.isDirectionalLight) { o.intensity = night ? .4 : .52; o.color.set(night ? 0xcfdcff : 0xfff1dc); }
+  });
+}
+dayNight(); setInterval(dayNight, 60000);
+
 document.title = C.siteName;
 $('brand').textContent = C.siteName;
 $('brand').parentNode.onclick = home;
@@ -486,5 +509,7 @@ if (C.logoImage) { $('logo').src = C.logoImage; $('logo').hidden = false; }
 if (C.backgroundImage) document.body.style.backgroundImage = 'url("' + C.backgroundImage + '")';
 if (q.get('p')) { home(); open(q.get('p'), location.hash.slice(1)); } else home();
 </script>
+<script>window.goatcounter = {path: () => location.pathname};</script>
+<script data-goatcounter="https://nakhlati.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
